@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>กำลังเข้าสู่ระบบ HI Smart Class info...</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f8fafc; color: #0891b2; }
+  </style>
+</head>
+<body>
+  <div style="text-align:center;">
+    <h3>⏳ กำลังตรวจสอบสิทธิ์และเข้าสู่ระบบ...</h3>
+    <p id="status" style="color:#64748b;font-size:14px;">กรุณารอสักครู่</p>
+  </div>
+
+  <script>
+    const LIFF_ID = "2010846587-nrNAzODi";
+    const GAS_WEBAPP_URL = "วางลิงก์_Google_Apps_Script_Web_App_ลงตรงนี้_/exec";
+
+    async function main() {
+      try {
+        await liff.init({ liffId: LIFF_ID });
+
+        // ดึงพารามิเตอร์เดิมทั้งหมด (เช่น action=book&room=...&date=...)
+        const params = new URLSearchParams(window.location.search);
+
+        // เผื่อกรณีลิงก์ติดมากับ liff.state
+        if (params.get("liff.state")) {
+          const stateStr = params.get("liff.state");
+          const stateParams = new URLSearchParams(stateStr.startsWith("?") ? stateStr : "?" + stateStr);
+          stateParams.forEach((v, k) => params.set(k, v));
+          params.delete("liff.state");
+        }
+
+        if (liff.isLoggedIn()) {
+          const profile = await liff.getProfile();
+          params.set("uid", profile.userId);
+        } else if (liff.isInClient()) {
+          liff.login({ redirectUri: window.location.href });
+          return;
+        }
+
+        // ดีดส่งต่อไปที่ Google Apps Script พร้อม uid และพารามิเตอร์จองห้อง
+        const query = params.toString();
+        window.location.replace(GAS_WEBAPP_URL + (query ? "?" + query : ""));
+      } catch (err) {
+        document.getElementById("status").textContent = "เกิดข้อผิดพลาด: " + err.message;
+      }
+    }
+    main();
+  </script>
+</body>
+</html>
